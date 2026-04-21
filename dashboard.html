@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt - Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <i class="fa-solid fa-magnifying-glass-location"></i> FindIt
+        </a>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <span id="userNameDisplay" style="font-weight: 500;">User</span>
+            <a href="#" onclick="logout()" class="btn btn-outline" style="padding: 5px 15px;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active" onclick="showDashboardSection('reportLost')"><i class="fa-solid fa-box-open"></i> Report Lost Item</a></li>
+                <li><a href="#" onclick="showDashboardSection('reportFound')"><i class="fa-solid fa-hand-holding-heart"></i> Report Found Item</a></li>
+                <li><a href="#" onclick="showDashboardSection('myClaims')"><i class="fa-solid fa-list-check"></i> My Claims</a></li>
+            </ul>
+        </aside>
+
+        <main class="dashboard-content">
+            <!-- Report Lost Section -->
+            <section id="reportLostSection">
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">Report a Lost Item</h2>
+                <div class="form-container" style="margin: 0; max-width: 600px;">
+                    <form id="lostItemForm" onsubmit="handleReportLost(event)">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="lostItemName" required placeholder="e.g. Blue Water Bottle">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="lostCategory" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Documents">Documents/IDs</option>
+                                <option value="Personal">Personal Items</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location Lost</label>
+                            <input type="text" id="lostLocation" required placeholder="e.g. Science Building Room 102">
+                        </div>
+                        <div class="form-group">
+                            <label>Date Lost</label>
+                            <input type="date" id="lostDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="lostDescription" rows="4" placeholder="Any distinguishing marks, colors, brand..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Submit Report</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Report Found Section -->
+            <section id="reportFoundSection" style="display: none;">
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">Report a Found Item</h2>
+                <div class="form-container" style="margin: 0; max-width: 600px;">
+                    <form id="foundItemForm" onsubmit="handleReportFound(event)">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="foundItemName" required placeholder="e.g. Set of Keys">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="foundCategory" required>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Documents">Documents/IDs</option>
+                                <option value="Personal">Personal Items</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location Found</label>
+                            <input type="text" id="foundLocation" required placeholder="e.g. Cafeteria Table 4">
+                        </div>
+                        <div class="form-group">
+                            <label>Date Found</label>
+                            <input type="date" id="foundDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="foundDescription" rows="4" placeholder="Briefly describe the item..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Submit Report</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- My Claims Section -->
+            <section id="myClaimsSection" style="display: none;">
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">My Claims</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Related Item</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="myClaimsTableBody">
+                        <!-- Claims populated via JS -->
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('userNameDisplay').textContent = user.name;
+
+            // Check if there's a target section to show (e.g. from a direct "Found Item" link)
+            const targetSection = sessionStorage.getItem('targetSection');
+            if (targetSection) {
+                showDashboardSection(targetSection);
+                sessionStorage.removeItem('targetSection'); // Clear after use
+            }
+        });
+
+        function showDashboardSection(sectionId) {
+            document.getElementById('reportLostSection').style.display = 'none';
+            document.getElementById('reportFoundSection').style.display = 'none';
+            document.getElementById('myClaimsSection').style.display = 'none';
+            
+            const target = document.getElementById(sectionId + 'Section');
+            if (target) {
+                target.style.display = 'block';
+            }
+
+            // Update active class in sidebar
+            const links = document.querySelectorAll('.sidebar-menu a');
+            links.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('onclick').includes(sectionId)) {
+                    link.classList.add('active');
+                }
+            });
+
+            if(sectionId === 'myClaims') {
+                loadMyClaims();
+            }
+        }
+    </script>
+</body>
+</html>

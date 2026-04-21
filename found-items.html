@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt - Found Items Gallery</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-magnifying-glass-location"></i> FindIt
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="found-items.html" class="active">Found Items</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="min-height: 40vh; padding: 2rem 5%;">
+        <div class="hero-content">
+            <h1>Browse <span>Found Items</span></h1>
+            <p>Check if your lost item has been reported and claimed by one of your peers. Every item found is a step closer to being reunited!</p>
+        </div>
+    </header>
+
+    <main class="items-gallery">
+        <div class="search-container" style="margin-top: -30px; margin-bottom: 40px; width: 90%;">
+            <input type="text" id="gallerySearch" placeholder="Search for found items (e.g. keys, bottle...)" onkeyup="filterGallery()">
+            <select id="galleryCategory" onchange="filterGallery()">
+                <option value="All">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Documents">Documents/IDs</option>
+                <option value="Personal">Personal Items</option>
+                <option value="Other">Other</option>
+            </select>
+            <button class="btn" onclick="filterGallery()"><i class="fa-solid fa-filter"></i> Filter</button>
+        </div>
+
+        <div id="foundItemsGrid" class="items-grid">
+            <!-- Items loaded via JS -->
+            <div class="loading-spinner" style="text-align: center; grid-column: 1/-1; padding: 3rem;">
+                <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: var(--primary-color);"></i>
+                <p style="margin-top: 10px;">Loading found items...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer style="padding: 3rem 5%; background: var(--white); text-align: center; margin-top: 4rem; border-top: 1px solid var(--border-color);">
+        <p>&copy; 2026 FindIt College Lost & Found System. All rights reserved.</p>
+    </footer>
+
+    <!-- Toast Component -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllFoundItems();
+        });
+
+        function filterGallery() {
+            const query = document.getElementById('gallerySearch').value.toLowerCase();
+            const category = document.getElementById('galleryCategory').value;
+            const cards = document.querySelectorAll('.item-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.item-title').textContent.toLowerCase();
+                const desc = card.querySelector('p').textContent.toLowerCase();
+                const cardCategory = card.querySelector('.item-category').textContent;
+
+                const matchesQuery = title.includes(query) || desc.includes(query);
+                const matchesCategory = category === 'All' || cardCategory === category;
+
+                if (matchesQuery && matchesCategory) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
