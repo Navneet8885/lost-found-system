@@ -9,7 +9,7 @@ Insecure: There’s no easy way to verify if a person claiming an item is the ac
 FindIt solves these issues by digitizing the entire workflow—from reporting to verification and return.
 
 3. Core Features
-4.  For Users (Students/Faculty)
+     For Users (Students/Faculty)
 Report Lost Item: A detailed form to log what was lost, where, when, and any distinguishing marks.
 Report Found Item: A quick way for "Good Samaritans" to upload details of items they've found.
 Smart Search: A real-time search bar that filters items by categories like Electronics, Documents, Personal Items, or Other.
